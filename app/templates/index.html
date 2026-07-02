@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=12" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=13" />
 </head>
 <body>
 
@@ -177,8 +177,36 @@
         <section id="diagnostico" class="section hidden">
           <button class="btn-back" data-goto="captura">← Volver a capturar</button>
           <h2 class="section-title">Diagnóstico</h2>
-          <p class="section-sub">Clasificación de la hoja mediante red neuronal convolucional</p>
-          <div class="grid-2">
+          <p class="section-sub tecnico-only">Clasificación de la hoja mediante red neuronal convolucional</p>
+
+          <!-- ===== Vista AGRICULTOR (simple, orientada a la acción) ===== -->
+          <div class="role-banner agri agricultor-only">
+            <span class="rb-icon">👨‍🌾</span>
+            <div class="rb-text"><strong>Resultado de tu hoja</strong>
+              <small>Diagnóstico simple y qué hacer ahora</small></div>
+          </div>
+          <div class="agri-result agricultor-only">
+            <div class="panel agri-card">
+              <div class="agri-photo"><img id="agri-img" alt="Tu hoja" /></div>
+              <div class="agri-verdict">
+                <div id="agri-semaforo" class="semaforo" aria-hidden="true">
+                  <span class="light green"></span>
+                  <span class="light amber"></span>
+                  <span class="light red"></span>
+                </div>
+                <div id="agri-status" class="agri-status"></div>
+                <div id="agri-conf-word" class="agri-conf-word"></div>
+              </div>
+            </div>
+            <div id="agri-alert" class="conf-alert hidden"></div>
+            <div class="panel agri-actions">
+              <h3 class="panel-title">✅ Qué hacer ahora</h3>
+              <ul id="agri-checklist" class="agri-checklist"></ul>
+            </div>
+          </div>
+
+          <!-- ===== Vista TÉCNICO ===== -->
+          <div class="grid-2 tecnico-only">
             <div class="panel">
               <h3 class="panel-title">Imagen capturada</h3>
               <div class="img-frame"><img id="diag-img" alt="Hoja" /></div>
@@ -231,13 +259,14 @@
         <section id="explicabilidad" class="section hidden">
           <button class="btn-back" data-goto="diagnostico">← Volver al diagnóstico</button>
           <h2 class="section-title">Explicabilidad — Grad-CAM</h2>
-          <p class="section-sub">Regiones de la hoja que sustentan la decisión del clasificador</p>
-          <div class="grid-3">
-            <div class="panel">
+          <p class="section-sub tecnico-only">Regiones de la hoja que sustentan la decisión del clasificador</p>
+          <p class="section-sub agricultor-only">Dónde miró la app para decidir sobre tu hoja</p>
+          <div class="grid-3 exp-images">
+            <div class="panel tecnico-only">
               <h3 class="panel-title">Imagen original</h3>
               <div class="img-frame"><img id="exp-original" alt="Original" /></div>
             </div>
-            <div class="panel">
+            <div class="panel tecnico-only">
               <h3 class="panel-title">Imagen enmascarada</h3>
               <div class="img-frame"><img id="exp-masked" alt="Enmascarada" /></div>
               <p class="muted small">Lo que ve el modelo: fondo neutralizado para que solo pese la hoja.</p>
@@ -247,6 +276,7 @@
               <div class="img-frame heat"><img id="exp-overlay" alt="Grad-CAM" />
                 <div class="heat-legend"><span>Alta</span><div class="legend-bar"></div><span>Baja</span></div>
               </div>
+              <p class="muted small agricultor-only">Las zonas <strong>rojas y amarillas</strong> son las que más miró la app en tu hoja. Abajo te lo explicamos en palabras simples.</p>
             </div>
           </div>
           <div class="panel interp">
@@ -323,6 +353,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=12"></script>
+  <script src="/static/js/app.js?v=13"></script>
 </body>
 </html>

@@ -371,3 +371,73 @@ details.tech-transcript[open] summary::before{content:"▾ "}
 /* Botón volver */
 .btn-back{color:var(--primary-dark)}
 .btn-back:hover{color:var(--accent);text-decoration:none}
+
+/* ============================================================
+   Experiencia AGRICULTOR (semáforo + acción)
+   ============================================================ */
+/* Banner de identidad de la vista */
+.role-banner{display:flex;align-items:center;gap:.9rem;padding:.9rem 1.2rem;border-radius:var(--radius);
+  margin:.2rem 0 1.2rem;box-shadow:var(--shadow-sm)}
+.role-banner .rb-icon{font-size:1.7rem;line-height:1}
+.role-banner .rb-text{display:flex;flex-direction:column;line-height:1.2}
+.role-banner .rb-text strong{font-size:1.05rem}
+.role-banner .rb-text small{color:var(--muted);font-size:.82rem}
+.role-banner.agri{background:linear-gradient(100deg,#eef5e4,#e3efd6);border:1px solid #cfe0b8}
+.role-banner.agri .rb-text strong{color:var(--primary-dark)}
+
+/* Tarjeta de resultado: foto + veredicto */
+.agri-result{display:flex;flex-direction:column;gap:1rem}
+.agri-card{display:flex;gap:1.4rem;align-items:center;flex-wrap:wrap}
+.agri-photo{flex:0 0 168px;width:168px}
+.agri-photo img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:var(--radius);
+  border:1px solid var(--card-border);background:var(--surface-2)}
+.agri-verdict{flex:1;min-width:220px;display:flex;flex-direction:column;gap:.7rem}
+
+/* Semáforo */
+.semaforo{display:inline-flex;gap:.6rem;padding:.5rem .7rem;background:#20260f;border-radius:40px;width:max-content}
+.semaforo .light{width:34px;height:34px;border-radius:50%;background:#3a4128;opacity:.28;transition:opacity .2s,box-shadow .2s}
+.semaforo .light.green.on{opacity:1;background:#2fa24d;box-shadow:0 0 0 3px #2fa24d55,0 0 16px #2fa24daa}
+.semaforo .light.amber.on{opacity:1;background:#eaa22e;box-shadow:0 0 0 3px #eaa22e55,0 0 16px #eaa22eaa}
+.semaforo .light.red.on{opacity:1;background:#d8442c;box-shadow:0 0 0 3px #d8442c55,0 0 16px #d8442caa}
+
+/* Estado en palabras */
+.agri-status{display:flex;flex-direction:column;line-height:1.15}
+.agri-status .as-title{font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+.agri-status .as-sub{font-size:.95rem;color:var(--muted);margin-top:.15rem}
+.agri-status.state-ok .as-title{color:#2f8a45}
+.agri-status.state-warn .as-title{color:#c67f19}
+.agri-status.state-danger .as-title{color:var(--red)}
+
+/* Seguridad del análisis (chip) */
+.agri-conf-word{display:inline-flex;align-items:center;gap:.4rem;width:max-content;
+  padding:.35rem .8rem;border-radius:20px;font-size:.85rem;font-weight:600;
+  background:var(--surface-2);border:1px solid var(--card-border);color:var(--title)}
+.agri-conf-word.conf-alta{background:#e7f2dd;border-color:#c6dfae;color:#2f7a3f}
+.agri-conf-word.conf-media{background:#fbf3dc;border-color:#ecd9a3;color:#a97b12}
+.agri-conf-word.conf-baja{background:var(--red-bg);border-color:#e6c3b8;color:var(--red)}
+
+/* Checklist "Qué hacer ahora" */
+.agri-actions .panel-title{color:var(--primary-dark);font-size:.95rem;text-transform:none;letter-spacing:0;margin-bottom:.8rem}
+.agri-checklist{list-style:none;display:flex;flex-direction:column;gap:.55rem}
+.agri-checklist li{display:flex;align-items:flex-start;gap:.7rem;padding:.7rem .9rem;
+  background:var(--surface-2);border:1px solid var(--card-border);border-radius:var(--radius-sm);
+  cursor:pointer;transition:background .15s,border-color .15s;font-size:.95rem}
+.agri-checklist li:hover{border-color:var(--primary)}
+.agri-checklist li .chk{flex:0 0 22px;width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;
+  background:#fff;border:2px solid var(--primary);color:transparent}
+.agri-checklist li.done .chk{background:var(--primary);color:#fff}
+.agri-checklist li.done .txt{text-decoration:line-through;color:var(--muted)}
+.agri-checklist li.empty{cursor:default;color:var(--muted);font-style:italic}
+.agri-checklist li.empty:hover{border-color:var(--card-border)}
+
+/* Explicabilidad simplificada: una sola imagen a lo ancho para el agricultor */
+body:not(.role-tecnico) .exp-images{grid-template-columns:1fr}
+body:not(.role-tecnico) .exp-images .img-frame img{max-height:420px;object-fit:contain}
+
+/* Responsive */
+@media (max-width:560px){
+  .agri-card{flex-direction:column;align-items:stretch}
+  .agri-photo{width:100%;flex-basis:auto}
+  .agri-status .as-title{font-size:1.35rem}
+}

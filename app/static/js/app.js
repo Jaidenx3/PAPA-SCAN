@@ -191,6 +191,7 @@ function renderDiagnosis(d) {
 
   renderRecommendation(d.recomendacion, d);
   renderTecnico(d);
+  renderAgricultor(d);
   // Reset de la explicación (el chat del caso se fija aparte con setCaseChat).
   $("#llm-explanation").innerHTML = "";
   $("#interp-text").textContent = "";
@@ -221,6 +222,84 @@ function renderTecnico(d) {
   const tr = $("#tech-transcript");
   if (tr) tr.textContent = d.transcript || "(el diálogo de agentes no se guarda; disponible solo tras analizar)";
 }
+
+/* Vista agricultor: semáforo + estado en palabras + seguridad + checklist de acción.
+   Reutiliza los mismos datos que la vista técnica; solo cambia la PRESENTACIÓN.
+   Aditiva y guardada: si algún elemento no existe, simplemente no se toca. */
+const AGRI_MAP = {
+  sana:           { cls: "green", state: "ok",     txt: "Tu planta está sana",
+                    sub: "No se detectaron signos de enfermedad" },
+  tizon_temprano: { cls: "amber", state: "warn",   txt: "Atención: posible tizón temprano",
+                    sub: "Revisa la planta y considera actuar pronto" },
+  tizon_tardio:   { cls: "red",   state: "danger", txt: "Alerta: posible tizón tardío",
+                    sub: "Actúa cuanto antes: es una enfermedad muy agresiva" },
+};
+function renderAgricultor(d) {
+  const img = $("#agri-img");
+  if (img) img.src = d.imagen_url;
+
+  const win = winnerKey(d);
+  const m = AGRI_MAP[win] || AGRI_MAP.sana;
+
+  const sem = $("#agri-semaforo");
+  if (sem) {
+    sem.querySelectorAll(".light").forEach((l) => l.classList.remove("on"));
+    const on = sem.querySelector(".light." + m.cls);
+    if (on) on.classList.add("on");
+  }
+  const st = $("#agri-status");
+  if (st) {
+    st.className = "agri-status state-" + m.state;
+    st.innerHTML = `<span class="as-title">${m.txt}</span><span class="as-sub">${m.sub}</span>`;
+  }
+  const cw = $("#agri-conf-word");
+  if (cw) {
+    const c = d.confianza;
+    const word = c >= 0.8 ? "Alta" : (c >= 0.6 ? "Media" : "Baja");
+    cw.className = "agri-conf-word conf-" + word.toLowerCase();
+    cw.innerHTML = `Seguridad del análisis: <strong>${word}</strong>`;
+  }
+
+  // Mensaje de seguridad (misma lógica que la vista técnica, en lenguaje simple).
+  const al = $("#agri-alert");
+  if (al) {
+    if (d.motivo_calidad) {
+      al.textContent = "📷 Repite la foto acercando la hoja sobre fondo neutro (se ve poca hoja).";
+      show(al);
+    } else if (d.estado_confianza === "baja_confianza" || d.confianza < 0.6) {
+      al.textContent = "⚠ El resultado no es seguro. Consulta a un técnico agrónomo o a SENASA antes de actuar.";
+      show(al);
+    } else hide(al);
+  }
+
+  // "Qué hacer ahora": checklist generada desde los títulos de las recomendaciones.
+  const ul = $("#agri-checklist");
+  if (ul) {
+    ul.innerHTML = "";
+    const ctrls = (d.recomendacion && d.recomendacion.controles) || [];
+    if (!ctrls.length) {
+      const li = document.createElement("li"); li.className = "empty";
+      li.textContent = win === "sana"
+        ? "Sigue con tu manejo habitual y revisa tus plantas periódicamente."
+        : "Abre la sección Recomendación para ver el plan de manejo.";
+      ul.appendChild(li);
+    } else {
+      ctrls.forEach((c) => {
+        const li = document.createElement("li");
+        li.innerHTML = `<span class="chk">✓</span><span class="txt">${c.titulo}</span>`;
+        ul.appendChild(li);
+      });
+    }
+  }
+}
+// Marcar/desmarcar visualmente los pasos (no se persiste).
+(function () {
+  const acl = $("#agri-checklist");
+  if (acl) acl.addEventListener("click", (e) => {
+    const li = e.target.closest("li");
+    if (li && !li.classList.contains("empty")) li.classList.toggle("done");
+  });
+})();
 
 /* ---------------- Opciones desde el diagnóstico ---------------- */
 // Ver recomendación (ya renderizada en renderDiagnosis): solo navegar.
