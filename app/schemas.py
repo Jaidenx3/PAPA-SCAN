@@ -74,6 +74,8 @@ class DiagnoseResponse(BaseModel):
     zona_gradcam: str
     recomendacion: Recomendacion
     version_modelo: str
+    derivar_a_tecnico: bool = False   # gate de calidad / confianza (Vía A)
+    motivo_calidad: str = ""          # si hay poca hoja: mensaje "repetir foto"
 
 
 class ExplainResponse(BaseModel):

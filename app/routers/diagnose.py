@@ -92,4 +92,6 @@ async def diagnose(file: UploadFile = File(...),
         zona_gradcam=result["zona_gradcam"],
         recomendacion=_build_recomendacion(result["recomendacion"]),
         version_modelo=result["version_modelo"],
+        derivar_a_tecnico=result.get("derivar_a_tecnico", False),
+        motivo_calidad=result.get("motivo_calidad", ""),
     )

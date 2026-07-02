@@ -59,5 +59,14 @@ REPORTS_DIR = STORAGE_DIR / "reports"
 # Umbral de confianza por debajo del cual se exige derivar a un técnico (brief).
 LOW_CONFIDENCE_THRESHOLD = float(os.getenv("PAPASCAN_LOW_CONF", "0.60"))
 
+# Gate de calidad (Vía A): si el área NO-foliar supera esta fracción, se considera
+# que hay poca hoja / demasiado fondo -> se degrada la confianza y se pide repetir
+# la foto (ver ValidatorAgent). Mismo criterio que la auditoría del dataset
+# (config.ROI_MAX_NONFOLIAR_FRAC / src/data/inspection.py).
+# NOTA: la segmentación HSV cuenta la tierra marrón como hoja, así que este gate es
+# fuerte para fondos no-verdes/no-marrones (cielo, pared, mesa) y débil para SUELO.
+# El caso de suelo marrón queda pendiente para la Vía B (mejorar src/data/roi.py).
+MAX_NONFOLIAR_FRAC = float(os.getenv("PAPASCAN_MAX_NONFOLIAR", "0.60"))
+
 for _d in (STORAGE_DIR, UPLOADS_DIR, HEATMAPS_DIR, REPORTS_DIR):
     _d.mkdir(parents=True, exist_ok=True)

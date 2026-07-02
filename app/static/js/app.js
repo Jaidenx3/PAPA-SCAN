@@ -170,9 +170,13 @@ function renderDiagnosis(d) {
     bars.appendChild(row);
   });
 
-  // Alerta de confianza baja
+  // Alerta de calidad de imagen / confianza baja.
+  // El motivo de calidad (poca hoja) tiene prioridad: pide repetir la foto.
   const alert = $("#conf-alert");
-  if (d.estado_confianza === "baja_confianza" || d.confianza < 0.6) {
+  if (d.motivo_calidad) {
+    alert.textContent = "📷 Repite la foto acercando la hoja sobre fondo neutro (poca hoja en el encuadre).";
+    show(alert);
+  } else if (d.estado_confianza === "baja_confianza" || d.confianza < 0.6) {
     alert.textContent = "⚠ Confianza baja. Consulta a un técnico agrónomo o a SENASA antes de actuar.";
     show(alert);
   } else hide(alert);

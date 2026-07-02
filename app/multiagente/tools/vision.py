@@ -23,19 +23,30 @@ def diagnosticar_imagen(image) -> dict:
     """`image` puede ser una ruta (str/Path) o un PIL.Image ya cargado."""
     from pathlib import Path
 
+    import cv2
+    import numpy as np
     from PIL import Image
 
     from app.services import diagnosis
+    from src.data import roi
 
     pil = (Image.open(image).convert("RGB")
            if isinstance(image, (str, Path)) else image.convert("RGB"))
     pred = diagnosis.diagnose(pil)               # CNN + Grad-CAM (arrays en memoria)
     zona = diagnosis.describe_gradcam_zone(pred.get("cam"))
 
+    # Gate de calidad (Vía A): fracción de la imagen ORIGINAL que es hoja según la
+    # segmentación HSV. La usa el AgenteValidador para pedir repetir la foto cuando
+    # hay poca hoja / mucho fondo. Se mide sobre la original (no sobre la imagen ya
+    # enmascarada a 224px, cuyo relleno neutro podría inflar la medida).
+    bgr = cv2.cvtColor(np.asarray(pil), cv2.COLOR_RGB2BGR)
+    fraccion_foliar = round(float(roi.foliar_fraction(bgr)), 4)
+
     return {
         "clase": pred["clase_predicha"],
         "confianza": pred["confianza"],
         "estado_confianza": pred["estado_confianza"],
+        "fraccion_foliar": fraccion_foliar,
         "umbral_clase": pred["umbral_clase"],
         "probabilidades": pred["probabilidades"],
         "alerta_sesgo": bool(pred["alerta_sesgo"]),

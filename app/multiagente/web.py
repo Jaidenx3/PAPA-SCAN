@@ -95,6 +95,7 @@ def _to_legacy(bb: Blackboard, calidad: dict) -> dict:
         "explicacion_disponible": bb.get("explicacion_disponible", False),
         # trazabilidad multiagente (nuevo; los routers pueden ignorarlo):
         "derivar_a_tecnico": bb.is_flagged("derivar_a_tecnico"),
+        "motivo_calidad": bb.get("validacion_confianza", {}).get("motivo_calidad", ""),
         "_transcript": bb.transcript(),
     }
 

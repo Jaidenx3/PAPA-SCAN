@@ -37,7 +37,7 @@ class ValidatorAgent(Agent):
 
     # ------------------------------------------------------------------ #
     def _precheck(self, bb: Blackboard) -> None:
-        from app.settings import LOW_CONFIDENCE_THRESHOLD
+        from app.settings import LOW_CONFIDENCE_THRESHOLD, MAX_NONFOLIAR_FRAC
 
         perc = bb.get("percepcion", {})
         conf = perc.get("confianza", 0.0)
@@ -45,15 +45,32 @@ class ValidatorAgent(Agent):
                 or conf < LOW_CONFIDENCE_THRESHOLD)
         sesgo = bool(perc.get("alerta_sesgo"))
 
+        # Gate de calidad (Vía A): poca hoja / demasiado fondo no-foliar -> repetir foto.
+        # NOTA: la segmentación HSV cuenta la tierra marrón como hoja, así que esto es
+        # fuerte para fondos no-verdes/no-marrones y DÉBIL para suelo (pendiente Vía B).
+        frac_foliar = perc.get("fraccion_foliar", 1.0)
+        poca_hoja = (1.0 - frac_foliar) > MAX_NONFOLIAR_FRAC
+        motivo_calidad = ""
+
         motivos = []
         if baja:
             motivos.append(f"confianza baja ({conf*100:.0f} %)")
         if sesgo:
             motivos.append("el Grad-CAM sugiere atención en el fondo (posible sesgo)")
+        if poca_hoja:
+            motivo_calidad = ("poca hoja en el encuadre "
+                              f"({frac_foliar*100:.0f} % de área foliar): "
+                              "repite la foto acercando la hoja sobre fondo neutro")
+            motivos.append(motivo_calidad)
+            # Degradar la confianza para que la UI encienda la alerta (igual que el
+            # chequeo anti-falso-negativo del AgenteSeveridad).
+            perc["estado_confianza"] = "baja_confianza"
+            bb.set("percepcion", perc)
 
         derivar = bool(motivos)
         bb.flag("derivar_a_tecnico", derivar)
-        bb.set("validacion_confianza", {"derivar": derivar, "motivos": motivos})
+        bb.set("validacion_confianza",
+               {"derivar": derivar, "motivos": motivos, "motivo_calidad": motivo_calidad})
 
         if derivar:
             self.say(bb, "⚠ Caso marcado para DERIVAR A TÉCNICO: " + "; ".join(motivos) + ".")

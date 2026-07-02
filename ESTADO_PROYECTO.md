@@ -127,6 +127,7 @@ Todo configurable por variables de entorno (`PAPASCAN_*`, `OLLAMA_HOST`) — ver
 
 ## 7. Pendientes / ideas para próximos días
 
+- [ ] **Vía B — robustez ante fondo real (SUELO marrón).** El gate de calidad de la Vía A (ver §10) baja la confianza y pide repetir la foto cuando hay poca hoja, pero la segmentación HSV de `src/data/roi.py` **cuenta la tierra marrón como hoja**, así que el gate es débil justo con suelo. Pendiente: mejorar `roi.leaf_mask()` (p. ej. marrón válido solo si es adyacente a verde, rechazo de piel, elegir componente por "verdor") y **reentrenar** para mantener la coherencia train/inferencia + armar un set de validación con fondo real (el test PlantVillage es fondo limpio y no mide esto).
 - [ ] Verificar el flujo completo en el **navegador** (captura real de diagnóstico/explicabilidad) y pulir detalles visuales de las secciones vs. prototipos.
 - [ ] **Validar la base de conocimiento `fito_kb.json`** (dosis/productos) con un ingeniero agrónomo / SENASA antes de uso real. Hoy son valores de referencia con disclaimer.
 - [ ] Exportar reporte a PDF (hoy usa `window.print()` del navegador).
@@ -182,3 +183,19 @@ Los **tres** routers de la app web pasan por el motor multiagente (verificado en
 | `POST /api/chat` | ✅ `ma_web` → Conversacional |
 
 `app/services/orchestrator.py` **NO es el pipeline legado**: hoy es un *shim* de 3 líneas que delega en `ma_web.diagnosticar()` conservando la firma y el dict de salida de la versión anterior (por eso `diagnose.py` no tuvo que cambiar). La versión pipeline previa queda solo en el historial de git. La CLI (`python -m app.multiagente`) ejecuta el flujo multiagente completo (diagnóstico + explicación).
+
+---
+
+## 10. Gate de calidad ante fondo real — Vía A (HECHO)
+
+Objetivo: cuando la foto tiene **poca hoja / mucho fondo no-foliar**, degradar la confianza y pedir **repetir la foto** en vez de dar un diagnóstico dudoso. No toca el input del modelo (no requiere reentrenar).
+
+**Cómo funciona:**
+- `tools/vision.py` calcula `fraccion_foliar` con `roi.foliar_fraction()` sobre la imagen **original** y la publica en la pizarra.
+- `agents/validator.py` (`_precheck`): si `(1 - fraccion_foliar) > MAX_NONFOLIAR_FRAC` (settings, default **0.60**, env `PAPASCAN_MAX_NONFOLIAR`), añade el motivo, marca `derivar_a_tecnico` y degrada `estado_confianza` a `baja_confianza` (mismo patrón que el chequeo anti-falso-negativo del `SeverityAgent`).
+- Se propaga `derivar_a_tecnico` + `motivo_calidad` por `web.py` → `DiagnoseResponse` (`schemas.py`, `routers/diagnose.py`).
+- El frontend (`app.js`) muestra banner **"📷 Repite la foto acercando la hoja sobre fondo neutro"** (cache-bust `?v=7`).
+
+**Archivos tocados:** `app/settings.py`, `app/multiagente/tools/vision.py`, `app/multiagente/agents/validator.py`, `app/multiagente/web.py`, `app/schemas.py`, `app/routers/diagnose.py`, `app/static/js/app.js`, `app/templates/index.html`.
+
+**⚠ Límite conocido:** la segmentación HSV cuenta la **tierra marrón como hoja**, así que el gate es fuerte para fondos no-verdes/no-marrones (cielo, pared, mesa) y **débil para suelo**. El caso de suelo queda pendiente para la **Vía B** (ver §7).
