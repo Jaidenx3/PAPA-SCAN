@@ -94,4 +94,7 @@ async def diagnose(file: UploadFile = File(...),
         version_modelo=result["version_modelo"],
         derivar_a_tecnico=result.get("derivar_a_tecnico", False),
         motivo_calidad=result.get("motivo_calidad", ""),
+        motivos_derivacion=result.get("motivos_derivacion", []),
+        severidad_detalle=result.get("severidad_detalle", {}),
+        transcript=result.get("_transcript", ""),
     )

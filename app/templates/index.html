@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=10" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=12" />
 </head>
 <body>
 
@@ -72,12 +72,14 @@
         <span class="version">v1.0 · Procesamiento local</span>
       </div>
     </aside>
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
     <!-- Main -->
     <div class="main">
       <header class="topbar">
         <button id="menu-toggle" class="menu-toggle">☰</button>
         <div class="address">● papascan.local · Red local (LAN)</div>
+        <span id="role-badge" class="role-badge"></span>
         <div class="net-badge">● Sin Internet · LAN</div>
       </header>
 
@@ -181,7 +183,7 @@
               <h3 class="panel-title">Imagen capturada</h3>
               <div class="img-frame"><img id="diag-img" alt="Hoja" /></div>
               <div id="quality-badge" class="quality-badge"></div>
-              <p id="quality-summary" class="muted small"></p>
+              <p id="quality-summary" class="muted small tecnico-only"></p>
             </div>
             <div class="panel">
               <h3 class="panel-title">Resultado del diagnóstico</h3>
@@ -194,10 +196,18 @@
                   <div class="diag-conf"><span id="diag-conf-val"></span><small>confianza</small></div>
                 </div>
               </div>
-              <h4 class="bars-title">Distribución de probabilidades</h4>
-              <div id="prob-bars" class="prob-bars"></div>
+              <h4 class="bars-title tecnico-only">Distribución de probabilidades</h4>
+              <div id="prob-bars" class="prob-bars tecnico-only"></div>
               <div id="conf-alert" class="conf-alert hidden"></div>
-              <p id="model-meta" class="muted small"></p>
+              <p id="model-meta" class="muted small tecnico-only"></p>
+            </div>
+          </div>
+          <div class="panel tech-panel tecnico-only">
+            <h3 class="panel-title">Detalle técnico</h3>
+            <div id="tech-severidad" class="tech-grid"></div>
+            <div id="tech-motivos-wrap" class="hidden">
+              <h4 class="tech-sub">Motivos de derivación a técnico</h4>
+              <ul id="tech-motivos" class="tech-motivos"></ul>
             </div>
           </div>
           <h3 class="block-title">¿Qué quieres ver?</h3>
@@ -253,6 +263,10 @@
               </form>
             </div>
           </div>
+          <details class="panel tech-transcript tecnico-only">
+            <summary>Diálogo entre agentes (multiagente)</summary>
+            <pre id="tech-transcript" class="transcript"></pre>
+          </details>
         </section>
 
         <!-- ---------- RECOMENDACIÓN ---------- -->
@@ -309,6 +323,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=10"></script>
+  <script src="/static/js/app.js?v=12"></script>
 </body>
 </html>

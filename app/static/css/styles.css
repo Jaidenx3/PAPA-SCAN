@@ -266,15 +266,59 @@ img{max-width:100%;display:block}
 .notice{background:#f4efe0;border-left:4px solid var(--amber);font-size:.88rem;color:#5a5640;line-height:1.6}
 
 /* ---------- Responsive ---------- */
+.sidebar-overlay{display:none}
 @media(max-width:880px){
   .option-cards{grid-template-columns:1fr}
-  .sidebar{position:fixed;left:-240px;top:0;bottom:0;z-index:30;transition:left .25s}
+  .sidebar{position:fixed;left:-260px;top:0;bottom:0;z-index:30;transition:left .25s ease;
+    box-shadow:var(--shadow-lg)}
   .sidebar.open{left:0}
+  .sidebar.open ~ .sidebar-overlay{display:block;position:fixed;inset:0;background:rgba(20,26,10,.45);
+    z-index:25;animation:fade .2s ease}
   .menu-toggle{display:block}
   .grid-2,.grid-3,.rec-cards{grid-template-columns:1fr}
   .content{padding:1.2rem}
-  .address{font-size:.75rem}
+  .section-title{font-size:1.45rem}
+  /* Targets táctiles grandes */
+  .btn-primary,.btn-secondary{min-height:46px}
+  .nav-item{padding:.9rem .95rem;font-size:1rem}
+  .capture-buttons{flex-direction:column}
+  .capture-buttons .btn-primary,.capture-buttons .btn-secondary{width:100%}
+  .capture-actions{flex-direction:column}
+  .capture-actions .btn-primary,.capture-actions .btn-secondary{width:100%}
+  .chat-form input{min-height:44px}
+  .rec-actions .btn-primary{width:100%}
 }
+@media(max-width:560px){
+  .address{display:none}
+  .content{padding:1rem}
+  .topbar{padding:.65rem 1rem}
+  .login-card{padding:1.8rem 1.4rem}
+  .section-title{font-size:1.35rem}
+}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+
+/* ============================================================
+   Vista por rol (técnico / agricultor) — gating por CSS
+   ============================================================ */
+body:not(.role-tecnico) .tecnico-only{display:none !important}
+body.role-tecnico .agricultor-only{display:none !important}
+.role-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:20px;
+  font-size:.74rem;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.tech-panel .tech-grid{display:flex;flex-wrap:wrap;gap:1.4rem;margin-bottom:.4rem}
+.tech-kv{display:flex;flex-direction:column}
+.tech-kv .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tech-kv .v{font-weight:700;font-size:1.05rem}
+.tech-sub{font-size:.85rem;font-weight:700;margin:.9rem 0 .5rem}
+.tech-motivos{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+.tech-motivos li{position:relative;padding-left:1.2rem;font-size:.88rem;color:#5a5640}
+.tech-motivos li::before{content:"▸";position:absolute;left:0;color:var(--accent)}
+details.tech-transcript summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--primary-dark);list-style:none}
+details.tech-transcript summary::-webkit-details-marker{display:none}
+details.tech-transcript summary::before{content:"▸ ";color:var(--accent)}
+details.tech-transcript[open] summary::before{content:"▾ "}
+.transcript{margin-top:.8rem;background:#20260f;color:#d8e0c4;border-radius:10px;padding:1rem;
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:.78rem;line-height:1.5;
+  white-space:pre-wrap;max-height:340px;overflow:auto}
 
 .capture-buttons {
   display: flex;

@@ -76,6 +76,10 @@ class DiagnoseResponse(BaseModel):
     version_modelo: str
     derivar_a_tecnico: bool = False   # gate de calidad / confianza (Vía A)
     motivo_calidad: str = ""          # si hay poca hoja: mensaje "repetir foto"
+    # --- Detalle avanzado (vista técnico; el frontend decide mostrarlo) --- #
+    motivos_derivacion: list[str] = []   # razones por las que se marcó derivar
+    severidad_detalle: dict = {}         # nivel, fraccion_lesion, iou_activacion
+    transcript: str = ""                 # diálogo entre agentes (no persistido)
 
 
 class ExplainResponse(BaseModel):

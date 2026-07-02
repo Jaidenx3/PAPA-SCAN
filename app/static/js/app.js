@@ -71,8 +71,12 @@ $("#logout").addEventListener("click", logout);
 async function enterApp() {
   try {
     state.user = await api("/api/auth/me");
-    $("#user-label").textContent = (state.user.full_name || state.user.username) +
-      " · " + state.user.role;
+    const rol = state.user.role;
+    $("#user-label").textContent = (state.user.full_name || state.user.username) + " · " + rol;
+    // Vista por rol: la clase en <body> gobierna qué bloques .tecnico-only se ven.
+    document.body.classList.toggle("role-tecnico", rol === "tecnico");
+    const rb = $("#role-badge");
+    if (rb) rb.textContent = rol === "tecnico" ? "🔬 Técnico" : "👨‍🌾 Agricultor";
     hide($("#login-view")); show($("#app-view"));
     navigate("captura");
   } catch (e) { logout(); }
@@ -91,6 +95,8 @@ document.querySelectorAll(".nav-item").forEach((n) =>
 document.querySelectorAll(".btn-back").forEach((b) =>
   b.addEventListener("click", () => navigate(b.dataset.goto)));
 $("#menu-toggle").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
+// Cerrar el drawer al tocar el overlay (solo visible en móvil).
+$("#sidebar-overlay").addEventListener("click", () => $(".sidebar").classList.remove("open"));
 
 /* ---------------- Captura ---------------- */
 const dropzone = $("#dropzone"), fileInput = $("#file-input"), cameraInput = $("#camera-input");
@@ -184,12 +190,36 @@ function renderDiagnosis(d) {
   $("#model-meta").textContent = `Modelo: ${d.version_modelo} · severidad estimada: ${d.severidad}`;
 
   renderRecommendation(d.recomendacion, d);
+  renderTecnico(d);
   // Reset de la explicación (el chat del caso se fija aparte con setCaseChat).
   $("#llm-explanation").innerHTML = "";
   $("#interp-text").textContent = "";
 }
 function winnerKey(d) {
   return Object.keys(d.probabilidades).reduce((a, b) => d.probabilidades[a] >= d.probabilidades[b] ? a : b);
+}
+/* Detalle avanzado (vista técnico). Aditivo y guardado: si el caso viene del
+   historial, los campos avanzados no existen y se muestran vacíos/por defecto. */
+function renderTecnico(d) {
+  const sevEl = $("#tech-severidad");
+  if (sevEl) {
+    const sd = d.severidad_detalle || {};
+    const rows = [["Estado de confianza", d.estado_confianza || "—"]];
+    if (sd.fraccion_lesion != null) rows.push(["Área lesionada", (sd.fraccion_lesion * 100).toFixed(0) + "%"]);
+    if (sd.iou_activacion != null) rows.push(["IoU atención-lesión", sd.iou_activacion]);
+    rows.push(["Alerta de sesgo", d.alerta_sesgo ? "sí" : "no"]);
+    sevEl.innerHTML = rows.map(([k, v]) =>
+      `<div class="tech-kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+  }
+  const wrap = $("#tech-motivos-wrap"), ul = $("#tech-motivos");
+  if (wrap && ul) {
+    const motivos = d.motivos_derivacion || [];
+    ul.innerHTML = "";
+    motivos.forEach((m) => { const li = document.createElement("li"); li.textContent = m; ul.appendChild(li); });
+    (motivos.length ? show : hide)(wrap);
+  }
+  const tr = $("#tech-transcript");
+  if (tr) tr.textContent = d.transcript || "(el diálogo de agentes no se guarda; disponible solo tras analizar)";
 }
 
 /* ---------------- Opciones desde el diagnóstico ---------------- */
