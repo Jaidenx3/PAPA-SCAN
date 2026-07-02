@@ -76,6 +76,10 @@ class DiagnoseResponse(BaseModel):
     version_modelo: str
     derivar_a_tecnico: bool = False   # gate de calidad / confianza (Vía A)
     motivo_calidad: str = ""          # si hay poca hoja: mensaje "repetir foto"
+    # --- Rechazo "no es una hoja" (OOD): estado especial, no es diagnóstico --- #
+    no_es_hoja: bool = False          # True si la imagen no parece una hoja de papa
+    motivo_no_hoja: str = ""          # mensaje para el usuario
+    senales_no_hoja: dict = {}        # fraccion_foliar, entropia_norm, confianza (auditoría)
     # --- Detalle avanzado (vista técnico; el frontend decide mostrarlo) --- #
     motivos_derivacion: list[str] = []   # razones por las que se marcó derivar
     severidad_detalle: dict = {}         # nivel, fraccion_lesion, iou_activacion

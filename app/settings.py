@@ -68,5 +68,20 @@ LOW_CONFIDENCE_THRESHOLD = float(os.getenv("PAPASCAN_LOW_CONF", "0.60"))
 # El caso de suelo marrón queda pendiente para la Vía B (mejorar src/data/roi.py).
 MAX_NONFOLIAR_FRAC = float(os.getenv("PAPASCAN_MAX_NONFOLIAR", "0.60"))
 
+# --- Rechazo "no es una hoja" (OOD barato, sin reentrenar) ---------------------
+# El modelo solo conoce 3 clases de hoja, así que a una laptop/pared/cielo le pone
+# una clase igual. Se rechaza combinando dos señales YA disponibles: la fracción
+# foliar (verde/marrón por color) y la dispersión de las probabilidades (entropía).
+# Dos niveles (ver ValidatorAgent._precheck):
+#   1) DURO:      fraccion_foliar < NOLEAF_FOLIAR_HARD  -> no es hoja (sin mirar conf).
+#   2) COMBINADO: fraccion_foliar < NOLEAF_FOLIAR_SOFT  Y  (entropía_norm > NOLEAF_ENTROPY
+#                 O confianza < LOW_CONFIDENCE_THRESHOLD) -> no es hoja.
+# El "Y" del nivel 2 protege a las hojas reales: una hoja limpia sobre fondo blanco
+# da fraccion_foliar ~0.46 (>> SOFT), así que no se rechaza aunque su confianza baje.
+# Umbrales iniciales; calibrar con scratchpad/calibracion_no_hoja.py y fotos reales.
+NOLEAF_FOLIAR_HARD = float(os.getenv("PAPASCAN_NOLEAF_FOLIAR_HARD", "0.03"))
+NOLEAF_FOLIAR_SOFT = float(os.getenv("PAPASCAN_NOLEAF_FOLIAR_SOFT", "0.15"))
+NOLEAF_ENTROPY = float(os.getenv("PAPASCAN_NOLEAF_ENTROPY", "0.90"))  # entropía normalizada [0,1]
+
 for _d in (STORAGE_DIR, UPLOADS_DIR, HEATMAPS_DIR, REPORTS_DIR):
     _d.mkdir(parents=True, exist_ok=True)

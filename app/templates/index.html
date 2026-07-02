@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=15" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=16" />
 </head>
 <body>
 
@@ -179,13 +179,22 @@
           <h2 class="section-title">Diagnóstico</h2>
           <p class="section-sub tecnico-only">Clasificación de la hoja mediante red neuronal convolucional</p>
 
+          <!-- ===== Rechazo: la imagen no es una hoja (OOD) ===== -->
+          <div id="no-leaf-card" class="panel no-leaf-card">
+            <div class="nl-icon">🚫</div>
+            <h3 class="nl-title">La imagen no parece una hoja de papa</h3>
+            <p id="no-leaf-msg" class="nl-msg"></p>
+            <button class="btn-primary noleaf-retry" data-goto="captura">📷 Tomar otra foto</button>
+            <div id="no-leaf-signals" class="nl-signals tecnico-only"></div>
+          </div>
+
           <!-- ===== Vista AGRICULTOR (simple, orientada a la acción) ===== -->
-          <div class="role-banner agri agricultor-only">
+          <div class="role-banner agri agricultor-only hide-on-noleaf">
             <span class="rb-icon">👨‍🌾</span>
             <div class="rb-text"><strong>Resultado de tu hoja</strong>
               <small>Diagnóstico simple y qué hacer ahora</small></div>
           </div>
-          <div class="agri-result agricultor-only">
+          <div class="agri-result agricultor-only hide-on-noleaf">
             <div class="panel agri-card">
               <div class="agri-photo"><img id="agri-img" alt="Tu hoja" /></div>
               <div class="agri-verdict">
@@ -206,13 +215,13 @@
           </div>
 
           <!-- ===== Vista TÉCNICO (dashboard de auditoría) ===== -->
-          <div class="role-banner tech tecnico-only">
+          <div class="role-banner tech tecnico-only hide-on-noleaf">
             <span class="rb-icon">🔬</span>
             <div class="rb-text"><strong>Modo análisis técnico</strong>
               <small>Panel de auditoría del modelo · CNN + Grad-CAM</small></div>
             <span class="rb-tag" id="tech-model-tag"></span>
           </div>
-          <div class="tech-dash tecnico-only">
+          <div class="tech-dash tecnico-only hide-on-noleaf">
             <div class="grid-2">
               <div class="panel">
                 <h3 class="panel-title">Imagen capturada</h3>
@@ -246,8 +255,8 @@
               </div>
             </div>
           </div>
-          <h3 class="block-title">¿Qué quieres ver?</h3>
-          <div class="option-cards">
+          <h3 class="block-title hide-on-noleaf">¿Qué quieres ver?</h3>
+          <div class="option-cards hide-on-noleaf">
             <button id="btn-explain" class="option-card">
               <span class="oc-icon">🔍</span>
               <span class="oc-body"><strong>Explicabilidad (Grad-CAM)</strong>
@@ -361,6 +370,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=15"></script>
+  <script src="/static/js/app.js?v=16"></script>
 </body>
 </html>

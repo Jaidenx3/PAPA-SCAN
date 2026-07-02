@@ -97,6 +97,10 @@ def _to_legacy(bb: Blackboard, calidad: dict) -> dict:
         "derivar_a_tecnico": bb.is_flagged("derivar_a_tecnico"),
         "motivo_calidad": bb.get("validacion_confianza", {}).get("motivo_calidad", ""),
         "motivos_derivacion": bb.get("validacion_confianza", {}).get("motivos", []),
+        # rechazo "no es una hoja" (OOD): estado especial, no es un diagnóstico válido.
+        "no_es_hoja": bb.is_flagged("no_es_hoja"),
+        "motivo_no_hoja": bb.get("validacion_confianza", {}).get("motivo_no_hoja", ""),
+        "senales_no_hoja": bb.get("validacion_confianza", {}).get("senales", {}),
         "_transcript": bb.transcript(),
     }
 

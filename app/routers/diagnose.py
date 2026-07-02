@@ -56,6 +56,33 @@ async def diagnose(file: UploadFile = File(...),
     except ValueError as e:  # imagen inválida
         raise HTTPException(status_code=400, detail=str(e))
 
+    # Rechazo "no es una hoja": estado especial, NO es un diagnóstico válido, así que
+    # NO se persiste en el historial (no tendría sentido "laptop = hoja sana"). Se
+    # devuelve la respuesta con la bandera y el motivo; el frontend muestra el aviso
+    # y oculta explicabilidad/recomendación. case_id=0 = caso no guardado.
+    if result.get("no_es_hoja"):
+        return DiagnoseResponse(
+            case_id=0,
+            diagnostico=result["diagnostico"],
+            confianza=result["confianza"],
+            estado_confianza=result["estado_confianza"],
+            probabilidades=result["probabilidades"],
+            severidad=result["severidad"],
+            imagen_url=media_url(result["foto_path"]),
+            masked_url=media_url(result["masked_path"]) if result.get("masked_path") else "",
+            heatmap_url=media_url(result["heatmap_path"]),
+            overlay_url=media_url(result["overlay_path"]),
+            capa_usada=result["capa_usada"],
+            alerta_sesgo=result["alerta_sesgo"],
+            zona_gradcam=result["zona_gradcam"],
+            recomendacion=_build_recomendacion(result["recomendacion"]),
+            version_modelo=result["version_modelo"],
+            no_es_hoja=True,
+            motivo_no_hoja=result.get("motivo_no_hoja", ""),
+            senales_no_hoja=result.get("senales_no_hoja", {}),
+            transcript=result.get("_transcript", ""),
+        )
+
     # Persistir el caso en el historial.
     case = Case(
         user_id=current.id,

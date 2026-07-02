@@ -15,6 +15,7 @@ sola vez gracias a los flags en la pizarra.
 """
 from __future__ import annotations
 
+import math
 import re
 
 from app.multiagente.core.agent import Agent
@@ -22,6 +23,15 @@ from app.multiagente.core.blackboard import Blackboard
 
 # Patrón de "dosis": número seguido de unidad agronómica (g/L, ml, kg, %, cc...).
 _DOSIS_RE = re.compile(r"\d+([.,]\d+)?\s*(g/?l|g|ml|cc|kg|l|%)\b", re.IGNORECASE)
+
+
+def _normalized_entropy(probs) -> float:
+    """Entropía de Shannon normalizada a [0,1] (1 = totalmente repartida)."""
+    ps = [p for p in probs if p > 0]
+    if len(ps) <= 1:
+        return 0.0
+    h = -sum(p * math.log(p) for p in ps)
+    return h / math.log(len(probs))
 
 
 class ValidatorAgent(Agent):
@@ -37,10 +47,41 @@ class ValidatorAgent(Agent):
 
     # ------------------------------------------------------------------ #
     def _precheck(self, bb: Blackboard) -> None:
-        from app.settings import LOW_CONFIDENCE_THRESHOLD, MAX_NONFOLIAR_FRAC
+        from app.settings import (LOW_CONFIDENCE_THRESHOLD, MAX_NONFOLIAR_FRAC,
+                                  NOLEAF_ENTROPY, NOLEAF_FOLIAR_HARD, NOLEAF_FOLIAR_SOFT)
 
         perc = bb.get("percepcion", {})
         conf = perc.get("confianza", 0.0)
+
+        # --- Rechazo "no es una hoja" (prioritario) --------------------------
+        # A un objeto que no es hoja (laptop, pared, cielo) el modelo le pone una
+        # de sus 3 clases igual. Se rechaza con señales que YA existen: poca
+        # fracción foliar (poco verde/marrón) + probabilidades muy repartidas.
+        frac_foliar = perc.get("fraccion_foliar", 1.0)
+        probs = list((perc.get("probabilidades") or {}).values())
+        entropia = _normalized_entropy(probs)
+        no_hoja = (
+            frac_foliar < NOLEAF_FOLIAR_HARD
+            or (frac_foliar < NOLEAF_FOLIAR_SOFT
+                and (entropia > NOLEAF_ENTROPY or conf < LOW_CONFIDENCE_THRESHOLD))
+        )
+        if no_hoja:
+            motivo = ("La imagen no parece una hoja de papa "
+                      f"(área foliar {frac_foliar*100:.0f} %, decisión repartida). "
+                      "Toma una foto de una hoja bien encuadrada sobre fondo neutro.")
+            bb.flag("no_es_hoja", True)
+            bb.flag("derivar_a_tecnico", False)
+            bb.set("validacion_confianza",
+                   {"derivar": False, "no_es_hoja": True, "motivos": [motivo],
+                    "motivo_calidad": "", "motivo_no_hoja": motivo,
+                    "senales": {"fraccion_foliar": round(frac_foliar, 4),
+                                "entropia_norm": round(entropia, 4),
+                                "confianza": round(conf, 4)}})
+            self.say(bb, "⛔ Entrada rechazada: no parece una hoja de papa "
+                         f"(foliar {frac_foliar*100:.0f} %, entropía {entropia:.2f}, "
+                         f"confianza {conf*100:.0f} %).")
+            return
+
         baja = (perc.get("estado_confianza") == "baja_confianza"
                 or conf < LOW_CONFIDENCE_THRESHOLD)
         sesgo = bool(perc.get("alerta_sesgo"))
@@ -48,7 +89,6 @@ class ValidatorAgent(Agent):
         # Gate de calidad (Vía A): poca hoja / demasiado fondo no-foliar -> repetir foto.
         # NOTA: la segmentación HSV cuenta la tierra marrón como hoja, así que esto es
         # fuerte para fondos no-verdes/no-marrones y DÉBIL para suelo (pendiente Vía B).
-        frac_foliar = perc.get("fraccion_foliar", 1.0)
         poca_hoja = (1.0 - frac_foliar) > MAX_NONFOLIAR_FRAC
         motivo_calidad = ""
 

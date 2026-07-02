@@ -94,6 +94,9 @@ document.querySelectorAll(".nav-item").forEach((n) =>
 // Botones de retroceso del flujo (Diagnóstico → Captura, Explic./Recom. → Diagnóstico)
 document.querySelectorAll(".btn-back").forEach((b) =>
   b.addEventListener("click", () => navigate(b.dataset.goto)));
+// Botón "tomar otra foto" de la tarjeta de rechazo (no es una hoja).
+document.querySelectorAll(".noleaf-retry").forEach((b) =>
+  b.addEventListener("click", () => navigate(b.dataset.goto)));
 $("#menu-toggle").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
 // Cerrar el drawer al tocar el overlay (solo visible en móvil).
 $("#sidebar-overlay").addEventListener("click", () => $(".sidebar").classList.remove("open"));
@@ -142,6 +145,28 @@ $("#btn-analyze").addEventListener("click", async () => {
 
 /* ---------------- Diagnóstico ---------------- */
 function renderDiagnosis(d) {
+  // Estado especial "no es una hoja": se oculta todo el diagnóstico y se muestra
+  // una tarjeta de rechazo (sin semáforo ni dashboard). El caso NO se guardó (case_id=0).
+  document.body.classList.toggle("no-leaf", !!d.no_es_hoja);
+  if (d.no_es_hoja) {
+    const msg = $("#no-leaf-msg");
+    if (msg) msg.textContent = d.motivo_no_hoja ||
+      "Toma una foto de una hoja de papa bien encuadrada sobre fondo neutro.";
+    const sig = $("#no-leaf-signals");
+    if (sig) {
+      const s = d.senales_no_hoja || {};
+      const rows = [];
+      if (s.fraccion_foliar != null) rows.push(["Área foliar", (s.fraccion_foliar * 100).toFixed(0) + "%"]);
+      if (s.entropia_norm != null) rows.push(["Entropía (0–1)", s.entropia_norm.toFixed(2)]);
+      if (s.confianza != null) rows.push(["Confianza top", (s.confianza * 100).toFixed(0) + "%"]);
+      sig.innerHTML = rows.length
+        ? `<h4 class="tech-sub">Señales del rechazo</h4><div class="tech-grid">` +
+          rows.map(([k, v]) => `<div class="tech-kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("") +
+          `</div>`
+        : "";
+    }
+  }
+
   $("#diag-img").src = d.imagen_url;
   // Imágenes de la vista de explicabilidad (listas para cuando se abra esa opción).
   $("#exp-original").src = d.imagen_url;
