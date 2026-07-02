@@ -127,7 +127,7 @@ Todo configurable por variables de entorno (`PAPASCAN_*`, `OLLAMA_HOST`) — ver
 
 ## 7. Pendientes / ideas para próximos días
 
-- [ ] **Vía B — robustez ante fondo real (SUELO marrón).** El gate de calidad de la Vía A (ver §10) baja la confianza y pide repetir la foto cuando hay poca hoja, pero la segmentación HSV de `src/data/roi.py` **cuenta la tierra marrón como hoja**, así que el gate es débil justo con suelo. Pendiente: mejorar `roi.leaf_mask()` (p. ej. marrón válido solo si es adyacente a verde, rechazo de piel, elegir componente por "verdor") y **reentrenar** para mantener la coherencia train/inferencia + armar un set de validación con fondo real (el test PlantVillage es fondo limpio y no mide esto).
+- [ ] **Vía B — separar hoja de fondo sin depender solo del color (segmentación real).** La prueba del 2026-07-01 (ver §10) demostró que `foliar_fraction` por color HSV **no distingue hoja de fondo natural**: los fondos verdes/marrones (campo, madera, mano sobre verde) puntúan MÁS ALTO que una hoja limpia sobre blanco. Por eso el gate de la Vía A es solo una red de seguridad parcial. Pendiente real: mejorar `roi.leaf_mask()` con una señal que no sea color puro (p. ej. marrón válido solo si es adyacente a verde, elegir el componente por forma/centralidad/"verdor" no por área, rechazo de piel, o segmentación figura-fondo ligera) y **reentrenar** para mantener la coherencia train/inferencia + armar un set de validación con fondo real (el test PlantVillage es fondo limpio y no mide esto).
 - [ ] Verificar el flujo completo en el **navegador** (captura real de diagnóstico/explicabilidad) y pulir detalles visuales de las secciones vs. prototipos.
 - [ ] **Validar la base de conocimiento `fito_kb.json`** (dosis/productos) con un ingeniero agrónomo / SENASA antes de uso real. Hoy son valores de referencia con disclaimer.
 - [ ] Exportar reporte a PDF (hoy usa `window.print()` del navegador).
@@ -198,4 +198,16 @@ Objetivo: cuando la foto tiene **poca hoja / mucho fondo no-foliar**, degradar l
 
 **Archivos tocados:** `app/settings.py`, `app/multiagente/tools/vision.py`, `app/multiagente/agents/validator.py`, `app/multiagente/web.py`, `app/schemas.py`, `app/routers/diagnose.py`, `app/static/js/app.js`, `app/templates/index.html`.
 
-**⚠ Límite conocido:** la segmentación HSV cuenta la **tierra marrón como hoja**, así que el gate es fuerte para fondos no-verdes/no-marrones (cielo, pared, mesa) y **débil para suelo**. El caso de suelo queda pendiente para la **Vía B** (ver §7).
+**⚠ Límite conocido (medido, 2026-07-01):** `foliar_fraction` por color **NO es un proxy válido de "hoja dominante" contra fondos naturales verdes/marrones**. La métrica mide "cuánto del frame es verde o marrón", no "cuánta hoja hay", y los fondos naturales caen en esos mismos rangos HSV → los inflan; además `_fill_holes` puede subir el componente mayor por encima del color real. Resultado: una hoja limpia bien encuadrada puntúa BAJO (no llena el rectángulo) y los fondos malos puntúan ALTO → el gate protege contra el caso equivocado.
+
+Prueba de sanidad (5 fotos, `scratchpad/diagnostico_roi.py`):
+
+| archivo | foliar% (gate) | verde% | marrón% | n_comp | ¿dispara? (foliar<40%) |
+|---|---|---|---|---|---|
+| 1_hoja_blanco (hoja perfecta / fondo blanco) | 45.7% | 45.7% | 0.0% | 1 | No (pasa, por poco margen) |
+| 2_campo_cielo | 63.7% | 26.4% | 35.2% | 15 | No (fondo NO atrapado) |
+| 3_mano_verde | 76.6% | 52.2% | 16.1% | 24 | No (fondo NO atrapado) |
+| 4_madera | 64.5% | 29.4% | 42.6% | 399 | No (fondo NO atrapado) |
+| 5_tierra | 29.7% | 30.9% | 13.1% | 178 | Sí (único que dispara) |
+
+Conclusión: el gate queda como **red de seguridad PARCIAL** — solo atrapa fondos extremos (tipo tierra pura de color fuera del verde) y evita el diagnóstico dudoso en esos casos. **NO** distingue una hoja limpia de un fondo verde/marrón cargado, y una hoja limpia alejada podría dar falso positivo. **La mejora real (separar hoja de fondo sin depender solo del color) es la Vía B** (ver §7). El código del gate se deja tal cual a propósito.
