@@ -93,8 +93,10 @@ document.querySelectorAll(".btn-back").forEach((b) =>
 $("#menu-toggle").addEventListener("click", () => $(".sidebar").classList.toggle("open"));
 
 /* ---------------- Captura ---------------- */
-const dropzone = $("#dropzone"), fileInput = $("#file-input");
-dropzone.addEventListener("click", () => fileInput.click());
+const dropzone = $("#dropzone"), fileInput = $("#file-input"), cameraInput = $("#camera-input");
+
+// Botón galería (y arrastrar/soltar en escritorio)
+$("#btn-gallery").addEventListener("click", () => fileInput.click());
 dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("drag"); });
 dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag"));
 dropzone.addEventListener("drop", (e) => {
@@ -102,6 +104,10 @@ dropzone.addEventListener("drop", (e) => {
   if (e.dataTransfer.files.length) setFile(e.dataTransfer.files[0]);
 });
 fileInput.addEventListener("change", () => { if (fileInput.files.length) setFile(fileInput.files[0]); });
+
+// Botón cámara
+$("#btn-camera").addEventListener("click", () => cameraInput.click());
+cameraInput.addEventListener("change", () => { if (cameraInput.files.length) setFile(cameraInput.files[0]); });
 
 function setFile(file) {
   if (!file.type.startsWith("image/")) { alert("Selecciona una imagen válida."); return; }

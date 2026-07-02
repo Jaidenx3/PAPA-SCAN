@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=4" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=6" />
 </head>
 <body>
 
@@ -76,10 +76,16 @@
             <div class="panel">
               <div id="dropzone" class="dropzone">
                 <input type="file" id="file-input" accept="image/*" hidden />
+                <input type="file" id="camera-input" accept="image/*" capture="environment" hidden />
                 <div class="dropzone-inner">
                   <div class="dz-icon">🌿</div>
-                  <p><strong>Arrastra una imagen</strong> o haz clic para seleccionar</p>
-                  <p class="muted">JPG o PNG · hoja bien encuadrada y enfocada</p>
+                  <p><strong>Analiza una hoja de papa</strong></p>
+                  <p class="muted">Elige cómo quieres cargar la imagen</p>
+                  <div class="capture-buttons">
+                    <button type="button" id="btn-camera" class="btn-primary">📷 Tomar foto</button>
+                    <button type="button" id="btn-gallery" class="btn-secondary">🖼️ Subir de galería</button>
+                  </div>
+                  <p class="muted small">JPG o PNG · hoja bien encuadrada y enfocada</p>
                 </div>
               </div>
               <div id="preview-wrap" class="preview-wrap hidden">
@@ -286,6 +292,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=4"></script>
+  <script src="/static/js/app.js?v=6"></script>
 </body>
 </html>
