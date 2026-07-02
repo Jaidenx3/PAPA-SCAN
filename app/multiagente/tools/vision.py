@@ -33,7 +33,7 @@ def diagnosticar_imagen(image) -> dict:
     pil = (Image.open(image).convert("RGB")
            if isinstance(image, (str, Path)) else image.convert("RGB"))
     pred = diagnosis.diagnose(pil)               # CNN + Grad-CAM (arrays en memoria)
-    zona = diagnosis.describe_gradcam_zone(pred.get("cam"))
+    zona = diagnosis.describe_gradcam_zone(pred.get("cam"), pred.get("clase_predicha"))
 
     # Gate de calidad (Vía A): fracción de la imagen ORIGINAL que es hoja según la
     # segmentación HSV. La usa el AgenteValidador para pedir repetir la foto cuando

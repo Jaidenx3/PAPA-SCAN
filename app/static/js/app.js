@@ -302,7 +302,22 @@ function renderRecommendation(rec, d) {
   });
   $("#rec-traza").textContent = rec.trazabilidad;
 }
-$("#btn-export").addEventListener("click", () => window.print());
+async function exportReport() {
+  if (!state.case) return;
+  try {
+    const res = await fetch(API + "/api/report/" + state.case.case_id,
+      { headers: { Authorization: "Bearer " + state.token } });
+    if (!res.ok) throw new Error("No se pudo generar el reporte (" + res.status + ")");
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "reporte_papascan_" + state.case.case_id + ".pdf";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  } catch (e) { alert(e.message || "Error al exportar el reporte."); }
+}
+$("#btn-export").addEventListener("click", exportReport);
 
 /* ---------------- Historial ---------------- */
 async function loadHistory() {

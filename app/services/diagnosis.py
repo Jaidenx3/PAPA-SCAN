@@ -42,11 +42,13 @@ def diagnose(pil_image) -> dict:
     return predictor.predict(pil_image, save_outputs=False)
 
 
-def describe_gradcam_zone(cam: np.ndarray) -> str:
-    """Describe en palabras dónde se concentró la atención del modelo.
+def describe_gradcam_zone(cam: np.ndarray, clase: str | None = None) -> str:
+    """Describe en palabras dónde se concentró la atención del modelo (Grad-CAM).
 
-    Para el LLM (campo `zona_gradcam`): el modelo también ve el mapa, pero esta
-    pista textual ayuda a respuestas más concretas.
+    Recibe la clase para adaptar el texto: describe ATENCIÓN/activación ("foco de
+    atención"), no "manchas" (que solo aplican a hojas enfermas), y en hojas sanas
+    no habla de foco de enfermedad. Para el LLM (campo `zona_gradcam`): el modelo
+    también ve el mapa, pero esta pista textual ayuda a respuestas más concretas.
     """
     if cam is None or cam.max() <= 0:
         return "sin una zona de atención clara"
@@ -60,9 +62,18 @@ def describe_gradcam_zone(cam: np.ndarray) -> str:
 
     vert = "parte superior" if cy < 0.4 else ("parte inferior" if cy > 0.6 else "parte central")
     horiz = "izquierda" if cx < 0.4 else ("derecha" if cx > 0.6 else "centro")
+    # Artículo correcto: "la izquierda/derecha" pero "el centro".
+    horiz_frase = {"izquierda": "la izquierda", "derecha": "la derecha",
+                   "centro": "el centro"}[horiz]
 
-    # ¿Concentrada (manchas) o difusa?
+    # Hoja sana: texto neutro (sin diagnóstico alarmista), mencionando la zona.
+    if clase == "sana":
+        return (f"el modelo distribuyó su atención sobre la {vert} de la hoja, "
+                "sin un foco asociado a enfermedad")
+
+    # ¿Atención concentrada (foco) o difusa (región amplia)?
     high = (cam >= 0.5).mean()
-    forma = "manchas concentradas" if high < 0.25 else "una región amplia"
-
-    return f"{forma} en la {vert} de la hoja, hacia la {horiz}"
+    forma = "un foco de atención concentrado" if high < 0.25 else "una región de atención amplia"
+    if vert == "parte central" and horiz == "centro":   # evita "central... hacia el centro"
+        return f"{forma} en la parte central de la hoja"
+    return f"{forma} en la {vert} de la hoja, hacia {horiz_frase}"

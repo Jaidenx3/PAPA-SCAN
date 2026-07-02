@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.database import init_db
-from app.routers import auth, chat, diagnose, explain, history
+from app.routers import auth, chat, diagnose, explain, history, report
 from app.services import llm_client
 from app.settings import APP_DIR, LLM_MODEL, STORAGE_DIR
 
@@ -34,6 +34,7 @@ app.include_router(diagnose.router)
 app.include_router(explain.router)
 app.include_router(chat.router)
 app.include_router(history.router)
+app.include_router(report.router)
 
 # Archivos de medios (imágenes y mapas de calor generados) y frontend estático.
 app.mount("/media", StaticFiles(directory=str(STORAGE_DIR)), name="media")
