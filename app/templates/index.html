@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=9" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=10" />
 </head>
 <body>
 
@@ -43,13 +43,28 @@
     <!-- Sidebar -->
     <aside class="sidebar">
       <div class="brand">
-        <h1>PapaScan</h1>
-        <span>Diagnóstico inteligente</span>
+        <div class="brand-badge" aria-hidden="true">🥔</div>
+        <div class="brand-text">
+          <h1>PapaScan</h1>
+          <span>Diagnóstico inteligente</span>
+        </div>
       </div>
       <nav class="nav">
-        <a class="nav-item" data-section="captura"><span class="dot"></span> Nuevo análisis</a>
-        <a class="nav-item" data-section="asistente"><span class="dot"></span> Asistente</a>
-        <a class="nav-item" data-section="historial"><span class="dot"></span> Historial</a>
+        <a class="nav-item" data-section="captura">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg>
+          <span>Nuevo análisis</span>
+        </a>
+        <a class="nav-item" data-section="asistente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Asistente</span>
+        </a>
+        <a class="nav-item" data-section="historial">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Historial</span>
+        </a>
       </nav>
       <div class="sidebar-footer">
         <span id="user-label"></span>
@@ -294,6 +309,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=9"></script>
+  <script src="/static/js/app.js?v=10"></script>
 </body>
 </html>
