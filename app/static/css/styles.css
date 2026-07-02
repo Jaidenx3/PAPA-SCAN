@@ -304,10 +304,18 @@ body:not(.role-tecnico) .tecnico-only{display:none !important}
 body.role-tecnico .agricultor-only{display:none !important}
 .role-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:20px;
   font-size:.74rem;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
-.tech-panel .tech-grid{display:flex;flex-wrap:wrap;gap:1.4rem;margin-bottom:.4rem}
-.tech-kv{display:flex;flex-direction:column}
-.tech-kv .k{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.tech-kv .v{font-weight:700;font-size:1.05rem}
+.tech-panel .tech-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+  gap:.7rem;margin-bottom:1rem}
+.tech-kv{display:flex;flex-direction:column;gap:.2rem;background:var(--surface-2);
+  border:1px solid var(--card-border);border-radius:var(--radius-sm);padding:.7rem .85rem}
+.tech-kv.warn{background:#fbf1e6;border-color:#ecc7a6}
+.tech-kv .k{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.tech-kv .v{font-weight:700;font-size:1.05rem;color:var(--title);overflow-wrap:anywhere;word-break:normal}
+/* Valores largos (versión de modelo, capa): monoespaciado y más pequeño para que
+   quepan sin partirse feo a mitad de palabra. */
+.tech-kv .v.mono{font-size:.82rem;font-weight:600;letter-spacing:-.01em;line-height:1.35;
+  font-family:ui-monospace,"Cascadia Code",Consolas,monospace}
+.tech-kv.warn .v{color:#a9601a}
 .tech-sub{font-size:.85rem;font-weight:700;margin:.9rem 0 .5rem}
 .tech-motivos{list-style:none;display:flex;flex-direction:column;gap:.4rem}
 .tech-motivos li{position:relative;padding-left:1.2rem;font-size:.88rem;color:#5a5640}
@@ -384,6 +392,18 @@ details.tech-transcript[open] summary::before{content:"▾ "}
 .role-banner .rb-text small{color:var(--muted);font-size:.82rem}
 .role-banner.agri{background:linear-gradient(100deg,#eef5e4,#e3efd6);border:1px solid #cfe0b8}
 .role-banner.agri .rb-text strong{color:var(--primary-dark)}
+/* Banner técnico (oscuro, tono auditoría) */
+.role-banner.tech{background:linear-gradient(100deg,#20260f,#33401d);border:1px solid #3f4a26}
+.role-banner.tech .rb-text strong{color:#fff}
+.role-banner.tech .rb-text small{color:#c3cda8}
+.role-banner .rb-tag{margin-left:auto;padding:.3rem .7rem;border-radius:20px;font-size:.72rem;
+  font-weight:700;background:#ffffff1a;color:#e7efd6;border:1px solid #ffffff2e;white-space:nowrap}
+.role-banner .rb-tag:empty{display:none}
+
+/* Contenedor del dashboard técnico */
+.tech-dash{display:flex;flex-direction:column;gap:1.2rem}
+.tech-dash .result-panel .bars-title{margin-top:1.1rem}
+.tech-panel .tech-sub{margin-top:1rem}
 
 /* Tarjeta de resultado: foto + veredicto */
 .agri-result{display:flex;flex-direction:column;gap:1rem}

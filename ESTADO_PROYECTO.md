@@ -1,6 +1,6 @@
 # Estado del proyecto — Punto de retomar
 
-> Documento de contexto para continuar otro día. Última actualización: 2026-07-01.
+> Documento de contexto para continuar otro día. Última actualización: 2026-07-02.
 
 ---
 
@@ -35,7 +35,8 @@ Specs: `agrivision_prompt (1).md` (modelo) y `brief_capa_explicacion.md` (capa L
   - Menú con 3 entradas: **Nuevo análisis** · **Asistente** · **Historial** (antes 5 pestañas que salían vacías).
   - Flujo: Nuevo análisis (subir + contenido educativo) → Diagnóstico (botón ← volver) → opciones **Explicabilidad** y **Recomendación** (cada una con ← volver).
   - **Explicabilidad** muestra 3 imágenes: original | **enmascarada** (lo que ve el modelo) | Grad-CAM. La enmascarada se genera en `predict.py` (`input_rgb`) y se sirve vía `/media`.
-  - **Chat de seguimiento** en Explicabilidad y Recomendación (sincronizados, mismo caso) + pestaña **Asistente** = chat libre sin diagnóstico (`case_id` opcional, historial del cliente, no persistido). Cache-bust de estáticos con `?v=N` en index.html (subir N al editar css/js).
+  - **Chat de seguimiento** en Explicabilidad y Recomendación (sincronizados, mismo caso) + pestaña **Asistente** = chat libre sin diagnóstico (`case_id` opcional, historial del cliente, no persistido). Cache-bust de estáticos con `?v=N` en index.html (subir N al editar css/js) — **hoy en `?v=15`**.
+  - **Rediseño visual completo (tema "Campo") + vista diferenciada por rol** — ver §11. Login, sidebar con íconos, topbar y todas las secciones rediseñadas y responsive (drawer móvil). El **agricultor** ve un semáforo + checklist de acción; el **técnico** un dashboard de auditoría con métricas, las 3 imágenes y el diálogo entre agentes.
 - **Motor de reglas** + KB curada (`app/knowledge_base/fito_kb.json`).
 - **Probado end-to-end OK**: auth → diagnóstico → explicación LLM (multimodal, ~11s) → chat (con caso y libre) → historial.
 
@@ -128,7 +129,7 @@ Todo configurable por variables de entorno (`PAPASCAN_*`, `OLLAMA_HOST`) — ver
 ## 7. Pendientes / ideas para próximos días
 
 - [ ] **Vía B — separar hoja de fondo sin depender solo del color (segmentación real).** La prueba del 2026-07-01 (ver §10) demostró que `foliar_fraction` por color HSV **no distingue hoja de fondo natural**: los fondos verdes/marrones (campo, madera, mano sobre verde) puntúan MÁS ALTO que una hoja limpia sobre blanco. Por eso el gate de la Vía A es solo una red de seguridad parcial. Pendiente real: mejorar `roi.leaf_mask()` con una señal que no sea color puro (p. ej. marrón válido solo si es adyacente a verde, elegir el componente por forma/centralidad/"verdor" no por área, rechazo de piel, o segmentación figura-fondo ligera) y **reentrenar** para mantener la coherencia train/inferencia + armar un set de validación con fondo real (el test PlantVillage es fondo limpio y no mide esto).
-- [ ] Verificar el flujo completo en el **navegador** (captura real de diagnóstico/explicabilidad) y pulir detalles visuales de las secciones vs. prototipos.
+- [x] **Rediseño visual + vista por rol — HECHO** (ver §11). Queda pendiente solo la **verificación end-to-end en el navegador** de las dos vistas con una cuenta de cada rol (no pude lanzar el server en este entorno: falta `ollama`); recargar con caché limpia (`Ctrl+F5`, `?v=15`).
 - [ ] **Validar la base de conocimiento `fito_kb.json`** (dosis/productos) con un ingeniero agrónomo / SENASA antes de uso real. Hoy son valores de referencia con disclaimer.
 - [x] **Exportar reporte a PDF — HECHO.** Reporte generado en el **backend con `fpdf2`** (pure-Python, **100% offline**), servido por `GET /api/report/{case_id}` y descargado desde la sección Recomendación (reemplaza el `window.print()`). Incluye: diagnóstico, las 3 imágenes (original/enmascarada/Grad-CAM), interpretación del LLM (solo si existe), recomendación con fuentes, trazabilidad y disclaimer. Verificado con diagnóstico real y wifi apagado. Archivos: `app/services/report.py`, `app/routers/report.py`, `app/main.py`, `app/static/js/app.js`, `app/templates/index.html`, `requirements.txt`.
 - [ ] Considerar `qwen3-vl:4b` si se quiere mejor calidad de explicación (cabe en la GPU).
@@ -211,3 +212,29 @@ Prueba de sanidad (5 fotos, `scratchpad/diagnostico_roi.py`):
 | 5_tierra | 29.7% | 30.9% | 13.1% | 178 | Sí (único que dispara) |
 
 Conclusión: el gate queda como **red de seguridad PARCIAL** — solo atrapa fondos extremos (tipo tierra pura de color fuera del verde) y evita el diagnóstico dudoso en esos casos. **NO** distingue una hoja limpia de un fondo verde/marrón cargado, y una hoja limpia alejada podría dar falso positivo. **La mejora real (separar hoja de fondo sin depender solo del color) es la Vía B** (ver §7). El código del gate se deja tal cual a propósito.
+
+---
+
+## 11. Rediseño visual + vista diferenciada por rol (HECHO, 2026-07-02)
+
+Rediseño completo de la interfaz (tema agro **"Campo"**) y **dos experiencias distintas según el rol** del usuario. **Regla de oro respetada:** no se tocó la lógica de negocio, las llamadas a la API, ni ningún `id`/flujo que use `app.js`; todo es **aditivo y solo presentación**. Sin cambios de backend ni migración de BD.
+
+### Rediseño visual (etapas 1-3)
+- Tokens de diseño (`:root`) tema "Campo"; **fuente Inter self-hosted** (`app/static/fonts/inter-var.woff2`, sin CDN, offline).
+- Login rediseñado, **sidebar con íconos SVG**, topbar sticky, todas las secciones repintadas.
+- **Responsive**: sidebar como **drawer** con overlay y botón ☰ en móvil, targets táctiles grandes, grids que se apilan.
+
+### Vista por rol (opción "roles con significado real")
+- **Gating por CSS** con la clase `body.role-tecnico` (la fija `enterApp` leyendo `/api/auth/me`). Marcadores `.tecnico-only` / `.agricultor-only`. Badge de rol en la topbar (🔬 Técnico / 👨‍🌾 Agricultor).
+- **Vista AGRICULTOR** (simple, orientada a la acción): banner "Resultado de tu hoja", **semáforo** grande (🟢 sana / 🟠 tizón temprano / 🔴 tizón tardío) con estado en palabras, **seguridad en texto** (Alta ≥0.80 / Media 0.60–0.80 / Baja <0.60, sin porcentajes crudos), **checklist "Qué hacer ahora"** generada desde los títulos de `recomendacion.controles` (marcable, no se persiste). Explicabilidad simplificada: solo el mapa de calor Grad-CAM explicado en palabras simples.
+- **Vista TÉCNICO** (dashboard de auditoría): banner "🔬 Modo análisis técnico" con la versión del modelo; panel de **Predicción** (clase, nombre científico, confianza, barras de probabilidad) + panel **"Métricas de auditoría"** en tiles (predicción, confianza, estado de confianza, severidad, área lesionada, IoU, capa Grad-CAM, versión modelo, alerta de sesgo — con resaltado ámbar en baja confianza / sesgo). Las **3 imágenes** (original/enmascarada/Grad-CAM) y el **diálogo entre agentes** (transcript en consola colapsable). Los valores crudos se traducen a texto legible (`baja_confianza` → "Baja").
+
+### Datos y límites
+- **Reutiliza los datos que ya llegan.** Campos aditivos en `DiagnoseResponse` (`schemas.py`): `motivos_derivacion`, `severidad_detalle`, `transcript` (+ `derivar_a_tecnico`, `motivo_calidad` de la Vía A), mapeados en `web.py` (`_to_legacy`) y `routers/diagnose.py`. Todos opcionales con default.
+- El gating por CSS **no es control de seguridad**: los datos avanzados viajan al cliente y se ocultan por CSS (aceptable en app local/offline).
+- El **diálogo de agentes y los motivos NO se persisten** (sin migración de BD): en el **historial** el técnico ve lo que sí se guarda (predicción, confianza, estado, severidad, versión); área/IoU/motivos/diálogo salen vacíos o con placeholder.
+
+### Archivos tocados
+`app/templates/index.html`, `app/static/css/styles.css`, `app/static/js/app.js` (funciones aditivas `renderAgricultor` y `renderTecnico`; `enterApp` fija la clase de rol y el badge), `app/static/fonts/inter-var.woff2`, y los aditivos de backend ya citados. Cache-bust final **`?v=15`**.
+
+**Pendiente:** verificación end-to-end en el navegador con una cuenta de cada rol (no se pudo lanzar el server aquí por falta de `ollama`).

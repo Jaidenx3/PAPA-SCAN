@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=13" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=15" />
 </head>
 <body>
 
@@ -205,37 +205,45 @@
             </div>
           </div>
 
-          <!-- ===== Vista TÉCNICO ===== -->
-          <div class="grid-2 tecnico-only">
-            <div class="panel">
-              <h3 class="panel-title">Imagen capturada</h3>
-              <div class="img-frame"><img id="diag-img" alt="Hoja" /></div>
-              <div id="quality-badge" class="quality-badge"></div>
-              <p id="quality-summary" class="muted small tecnico-only"></p>
-            </div>
-            <div class="panel">
-              <h3 class="panel-title">Resultado del diagnóstico</h3>
-              <div id="result-card" class="result-card">
-                <div class="result-head">
-                  <div>
-                    <div id="diag-name" class="diag-name"></div>
-                    <div id="diag-sci" class="diag-sci"></div>
-                  </div>
-                  <div class="diag-conf"><span id="diag-conf-val"></span><small>confianza</small></div>
-                </div>
-              </div>
-              <h4 class="bars-title tecnico-only">Distribución de probabilidades</h4>
-              <div id="prob-bars" class="prob-bars tecnico-only"></div>
-              <div id="conf-alert" class="conf-alert hidden"></div>
-              <p id="model-meta" class="muted small tecnico-only"></p>
-            </div>
+          <!-- ===== Vista TÉCNICO (dashboard de auditoría) ===== -->
+          <div class="role-banner tech tecnico-only">
+            <span class="rb-icon">🔬</span>
+            <div class="rb-text"><strong>Modo análisis técnico</strong>
+              <small>Panel de auditoría del modelo · CNN + Grad-CAM</small></div>
+            <span class="rb-tag" id="tech-model-tag"></span>
           </div>
-          <div class="panel tech-panel tecnico-only">
-            <h3 class="panel-title">Detalle técnico</h3>
-            <div id="tech-severidad" class="tech-grid"></div>
-            <div id="tech-motivos-wrap" class="hidden">
-              <h4 class="tech-sub">Motivos de derivación a técnico</h4>
-              <ul id="tech-motivos" class="tech-motivos"></ul>
+          <div class="tech-dash tecnico-only">
+            <div class="grid-2">
+              <div class="panel">
+                <h3 class="panel-title">Imagen capturada</h3>
+                <div class="img-frame"><img id="diag-img" alt="Hoja" /></div>
+                <div id="quality-badge" class="quality-badge"></div>
+                <p id="quality-summary" class="muted small"></p>
+              </div>
+              <div class="panel result-panel">
+                <h3 class="panel-title">Predicción</h3>
+                <div id="result-card" class="result-card">
+                  <div class="result-head">
+                    <div>
+                      <div id="diag-name" class="diag-name"></div>
+                      <div id="diag-sci" class="diag-sci"></div>
+                    </div>
+                    <div class="diag-conf"><span id="diag-conf-val"></span><small>confianza</small></div>
+                  </div>
+                </div>
+                <h4 class="bars-title">Distribución de probabilidades</h4>
+                <div id="prob-bars" class="prob-bars"></div>
+                <div id="conf-alert" class="conf-alert hidden"></div>
+              </div>
+            </div>
+            <div class="panel tech-panel">
+              <h3 class="panel-title">Métricas de auditoría</h3>
+              <div id="tech-severidad" class="tech-grid"></div>
+              <p id="model-meta" class="muted small"></p>
+              <div id="tech-motivos-wrap" class="hidden">
+                <h4 class="tech-sub">Motivos de derivación a técnico</h4>
+                <ul id="tech-motivos" class="tech-motivos"></ul>
+              </div>
             </div>
           </div>
           <h3 class="block-title">¿Qué quieres ver?</h3>
@@ -353,6 +361,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=13"></script>
+  <script src="/static/js/app.js?v=15"></script>
 </body>
 </html>

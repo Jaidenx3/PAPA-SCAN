@@ -202,15 +202,35 @@ function winnerKey(d) {
 /* Detalle avanzado (vista técnico). Aditivo y guardado: si el caso viene del
    historial, los campos avanzados no existen y se muestran vacíos/por defecto. */
 function renderTecnico(d) {
+  const tag = $("#tech-model-tag");
+  if (tag) tag.textContent = d.version_modelo || "";
   const sevEl = $("#tech-severidad");
   if (sevEl) {
     const sd = d.severidad_detalle || {};
-    const rows = [["Estado de confianza", d.estado_confianza || "—"]];
-    if (sd.fraccion_lesion != null) rows.push(["Área lesionada", (sd.fraccion_lesion * 100).toFixed(0) + "%"]);
-    if (sd.iou_activacion != null) rows.push(["IoU atención-lesión", sd.iou_activacion]);
-    rows.push(["Alerta de sesgo", d.alerta_sesgo ? "sí" : "no"]);
-    sevEl.innerHTML = rows.map(([k, v]) =>
-      `<div class="tech-kv"><span class="k">${k}</span><span class="v">${v}</span></div>`).join("");
+    const iou = (typeof sd.iou_activacion === "number") ? sd.iou_activacion.toFixed(2) : sd.iou_activacion;
+    // Valores reales de estado_confianza: "alta" | "baja_confianza" (predict.py).
+    // Se incluyen variantes por robustez; cualquier otro valor se embellece.
+    const ESTADO_TXT = { alta: "Alta", alta_confianza: "Alta", media: "Media",
+                         media_confianza: "Media", baja: "Baja", baja_confianza: "Baja" };
+    const estadoRaw = d.estado_confianza || "";
+    const estadoTxt = ESTADO_TXT[estadoRaw] ||
+      (estadoRaw ? estadoRaw.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "—");
+    const isBaja = estadoRaw === "baja_confianza" || estadoRaw === "baja";
+    // Cada fila: [etiqueta, valor, claseTile, claseValor]
+    const rows = [
+      ["Predicción", d.diagnostico || "—", "", ""],
+      ["Confianza", (d.confianza * 100).toFixed(1) + "%", "", ""],
+      ["Estado de confianza", estadoTxt, isBaja ? "warn" : "", ""],
+      ["Severidad estimada", d.severidad || "—", "", ""],
+    ];
+    if (sd.fraccion_lesion != null) rows.push(["Área lesionada", (sd.fraccion_lesion * 100).toFixed(0) + "%", "", ""]);
+    if (sd.iou_activacion != null) rows.push(["IoU atención-lesión", iou, "", ""]);
+    rows.push(["Capa Grad-CAM", d.capa_usada || "—", "", "mono"]);
+    rows.push(["Versión modelo", d.version_modelo || "—", "", "mono"]);
+    rows.push(["Alerta de sesgo", d.alerta_sesgo ? "⚠ sí" : "no", d.alerta_sesgo ? "warn" : "", ""]);
+    sevEl.innerHTML = rows.map(([k, v, cls, vcls]) =>
+      `<div class="tech-kv${cls ? " " + cls : ""}"><span class="k">${k}</span>` +
+      `<span class="v${vcls ? " " + vcls : ""}">${v}</span></div>`).join("");
   }
   const wrap = $("#tech-motivos-wrap"), ul = $("#tech-motivos");
   if (wrap && ul) {
