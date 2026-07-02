@@ -1,46 +1,86 @@
-/* PapaScan — estilos (paleta olivo/crema de los prototipos) */
+/* PapaScan — tema "Campo" (agro/papa): verde hoja + acento terracota.
+   Etapa 1: tokens del tema + fuente Inter (self-host) + base + login. */
+@font-face{
+  font-family:'Inter Variable';
+  font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('/static/fonts/inter-var.woff2') format('woff2');
+}
 :root{
-  --sidebar:#444f2c; --sidebar-active:#5b6840; --sidebar-text:#c9cfb4;
-  --bg:#e9e5d6; --topbar:#dcd8c6; --card:#f7f5ec; --card-border:#e2ddca;
-  --title:#4b4a39; --muted:#8f8c75; --primary:#6f7d44; --primary-dark:#5c6a37;
-  --red:#b04a32; --red-bg:#f3e3dc; --amber:#e9d9a6; --track:#e6e2d2;
-  --quimico:#6f7d44; --cultural:#5a7a9a; --biologico:#8a6fa0;
-  --radius:14px; --shadow:0 1px 3px rgba(0,0,0,.06);
+  /* Navegación */
+  --sidebar:#3b4a24; --sidebar-active:#556b33; --sidebar-text:#cbd3b6;
+  /* Superficies */
+  --bg:#f1f2e9; --topbar:#fbfbf6; --card:#ffffff; --surface-2:#f7f6ef; --card-border:#e4e3d3;
+  /* Texto */
+  --title:#2e3320; --muted:#6f7358;
+  /* Marca / acentos */
+  --primary:#4e7a34; --primary-dark:#3c5f28; --accent:#c96f3b; --accent-soft:#f3e4d8;
+  /* Semántica */
+  --ok:#4e7a34; --red:#b0472e; --red-bg:#f5e2db; --amber:#e9d9a6; --track:#e6e2d2;
+  --quimico:#4e7a34; --cultural:#3e6b8a; --biologico:#7e5c97;
+  /* Formas */
+  --radius-sm:9px; --radius:14px; --radius-lg:20px;
+  --shadow-sm:0 1px 2px rgba(35,45,20,.06);
+  --shadow:0 4px 16px -6px rgba(35,45,20,.14);
+  --shadow-lg:0 16px 40px -12px rgba(35,45,20,.20);
+  --font-sans:'Inter Variable',-apple-system,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --ring:0 0 0 3px rgba(78,122,52,.28);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--title);line-height:1.5}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--title);line-height:1.55;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .hidden{display:none !important}
 .muted{color:var(--muted)} .small{font-size:.82rem}
 img{max-width:100%;display:block}
+::selection{background:var(--accent-soft);color:var(--primary-dark)}
 
 /* ---------- Botones ---------- */
-.btn-primary{background:var(--primary);color:#fff;border:none;padding:.7rem 1.3rem;border-radius:10px;
-  font-size:.95rem;font-weight:600;cursor:pointer;transition:background .15s}
-.btn-primary:hover{background:var(--primary-dark)}
+.btn-primary{background:var(--primary);color:#fff;border:none;padding:.72rem 1.35rem;border-radius:var(--radius-sm);
+  font-size:.95rem;font-weight:600;font-family:inherit;cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:background .15s,transform .1s,box-shadow .15s}
+.btn-primary:hover{background:var(--primary-dark);box-shadow:var(--shadow)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-primary:focus-visible{outline:none;box-shadow:var(--ring)}
 .btn-primary.full{width:100%;margin-top:1.2rem}
-.btn-secondary{background:transparent;color:var(--title);border:1px solid var(--card-border);
-  padding:.7rem 1.2rem;border-radius:10px;cursor:pointer;font-size:.95rem}
-.btn-secondary:hover{background:#0000000a}
+.btn-secondary{background:#fff;color:var(--title);border:1px solid var(--card-border);
+  padding:.72rem 1.25rem;border-radius:var(--radius-sm);cursor:pointer;font-size:.95rem;font-weight:600;
+  font-family:inherit;transition:background .15s,border-color .15s}
+.btn-secondary:hover{background:var(--surface-2);border-color:var(--primary)}
+.btn-secondary:focus-visible{outline:none;box-shadow:var(--ring)}
 
 /* ---------- Login ---------- */
-.login-view{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem;
-  background:linear-gradient(135deg,#e9e5d6,#d8d4c0)}
-.login-card{background:var(--card);border-radius:18px;box-shadow:0 8px 30px rgba(0,0,0,.12);
-  padding:2.2rem;width:100%;max-width:380px}
-.login-brand h1{color:var(--primary-dark);font-size:1.9rem}
-.login-brand p{color:var(--muted);font-size:.85rem;margin-bottom:1.4rem}
-.login-tabs{display:flex;gap:.5rem;margin-bottom:1.2rem}
-.login-tabs .tab{flex:1;background:none;border:none;padding:.6rem;border-radius:8px;cursor:pointer;
-  color:var(--muted);font-weight:600}
-.login-tabs .tab.active{background:#6f7d4420;color:var(--primary-dark)}
-.login-form{display:flex;flex-direction:column;gap:.9rem}
-.login-form label{display:flex;flex-direction:column;font-size:.85rem;color:var(--muted);gap:.3rem}
-.login-form input[type=text],.login-form input[type=password]{padding:.6rem;border:1px solid var(--card-border);
-  border-radius:8px;font-size:.95rem;color:var(--title);background:#fff}
-.role-label{font-size:.85rem;color:var(--muted)}
-.role-options{display:flex;gap:1rem;margin-top:.4rem}
-.radio{flex-direction:row !important;align-items:center;gap:.3rem;color:var(--title) !important}
-.auth-error{color:var(--red);font-size:.85rem;min-height:1rem}
+.login-view{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.2rem;
+  background:
+    radial-gradient(1200px 600px at 15% -10%,#5b6f38 0%,transparent 55%),
+    radial-gradient(900px 500px at 110% 110%,#2c3a1b 0%,transparent 50%),
+    linear-gradient(135deg,#3b4a24,#2c3a1b)}
+.login-card{background:var(--card);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);
+  padding:2.4rem 2.2rem;width:100%;max-width:400px;border:1px solid #ffffff12}
+.login-brand{text-align:center;margin-bottom:1.6rem}
+.brand-badge{width:56px;height:56px;margin:0 auto .7rem;border-radius:16px;display:flex;align-items:center;
+  justify-content:center;font-size:1.8rem;background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  box-shadow:var(--shadow)}
+.login-brand h1{color:var(--primary-dark);font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.login-brand p{color:var(--muted);font-size:.85rem;margin-top:.15rem}
+.login-tabs{display:flex;gap:.25rem;margin-bottom:1.3rem;background:var(--surface-2);
+  border:1px solid var(--card-border);border-radius:12px;padding:.28rem}
+.login-tabs .tab{flex:1;background:none;border:none;padding:.55rem;border-radius:9px;cursor:pointer;
+  color:var(--muted);font-weight:600;font-size:.9rem;font-family:inherit;transition:all .15s}
+.login-tabs .tab.active{background:var(--card);color:var(--primary-dark);box-shadow:var(--shadow-sm)}
+.login-form{display:flex;flex-direction:column;gap:1rem}
+.login-form label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:.35rem}
+.login-form input[type=text],.login-form input[type=password]{padding:.7rem .85rem;border:1px solid var(--card-border);
+  border-radius:var(--radius-sm);font-size:.95rem;color:var(--title);background:var(--surface-2);font-family:inherit;
+  transition:border-color .15s,box-shadow .15s,background .15s}
+.login-form input:focus-visible{outline:none;border-color:var(--primary);background:#fff;box-shadow:var(--ring)}
+.role-label{font-size:.8rem;font-weight:600;color:var(--muted)}
+.role-options{display:flex;gap:.6rem;margin-top:.45rem}
+.role-options .radio{flex:1;flex-direction:row !important;align-items:center;gap:.45rem;color:var(--title) !important;
+  border:1px solid var(--card-border);border-radius:var(--radius-sm);padding:.55rem .7rem;font-size:.9rem;
+  cursor:pointer;background:var(--surface-2);transition:border-color .15s,background .15s}
+.role-options .radio:hover{border-color:var(--primary)}
+.role-options .radio input{accent-color:var(--primary)}
+.auth-error{color:var(--red);font-size:.85rem;min-height:1rem;text-align:center}
+.login-foot{text-align:center;color:var(--muted);font-size:.75rem;margin-top:1.3rem}
 
 /* ---------- Layout app ---------- */
 .app{display:flex;min-height:100vh}

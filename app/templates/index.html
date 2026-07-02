@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PapaScan — Diagnóstico inteligente de papa</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=8" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=9" />
 </head>
 <body>
 
@@ -12,12 +12,13 @@
   <div id="login-view" class="login-view">
     <div class="login-card">
       <div class="login-brand">
+        <div class="brand-badge" aria-hidden="true">🥔</div>
         <h1>PapaScan</h1>
-        <p>Diagnóstico inteligente · procesamiento local</p>
+        <p>Diagnóstico inteligente de papa · 100 % local</p>
       </div>
-      <div class="login-tabs">
-        <button class="tab active" data-tab="login">Ingresar</button>
-        <button class="tab" data-tab="register">Crear cuenta</button>
+      <div class="login-tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="login">Ingresar</button>
+        <button type="button" class="tab" data-tab="register">Crear cuenta</button>
       </div>
       <form id="auth-form" class="login-form">
         <label>Usuario<input type="text" id="auth-username" autocomplete="username" required /></label>
@@ -33,6 +34,7 @@
         <button type="submit" class="btn-primary" id="auth-submit">Ingresar</button>
         <p id="auth-error" class="auth-error"></p>
       </form>
+      <p class="login-foot">🔒 Sin conexión a Internet · tus datos quedan en el equipo</p>
     </div>
   </div>
 
@@ -292,6 +294,6 @@
 
   <div id="loader" class="loader hidden"><div class="spinner"></div><p id="loader-text">Procesando…</p></div>
 
-  <script src="/static/js/app.js?v=8"></script>
+  <script src="/static/js/app.js?v=9"></script>
 </body>
 </html>
