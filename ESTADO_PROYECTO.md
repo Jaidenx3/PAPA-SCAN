@@ -1,6 +1,6 @@
 # Estado del proyecto — Punto de retomar
 
-> Documento de contexto para continuar otro día. Última actualización: 2026-06-17.
+> Documento de contexto para continuar otro día. Última actualización: 2026-07-01.
 
 ---
 
@@ -9,8 +9,10 @@
 Sistema de **3 capas** para diagnóstico de enfermedades foliares de papa, **100 % local y offline**:
 
 1. **AgriVision** (modelo) — CNN (EfficientNet-B0) + Grad-CAM. Diagnostica 3 clases y explica visualmente. ✅ **Entrenado y guardado.**
-2. **PapaScan** (capa de explicación + web) — orquestador FastAPI que encadena CNN → Grad-CAM → severidad → motor de reglas → LLM, con interfaz web. ✅ **Construido y probado end-to-end.**
+2. **PapaScan** (capa de explicación + web) — app FastAPI que encadena CNN → Grad-CAM → severidad → motor de reglas → LLM, con interfaz web. ✅ **Construido y probado end-to-end.**
 3. *(futuro)* LLM agrónomo de recomendaciones — la recomendación hoy la da un **motor de reglas** (no el LLM, por seguridad).
+
+**El cerebro de PapaScan es multiagente** (`app/multiagente/`): un **Coordinador** (supervisor con plan determinístico) despacha 6 agentes especialistas — Percepción, Validador, Severidad, Agrónomo, Explicador, Conversacional — sobre una **pizarra compartida** (blackboard). Reutiliza los servicios existentes (`app.services.*`) como *herramientas*; no reentrena nada. Ver §9 para el detalle y el estado real de conexión con los routers. Frontend y API no cambian.
 
 Specs: `agrivision_prompt (1).md` (modelo) y `brief_capa_explicacion.md` (capa LLM). Prototipos UI en `PROTOTIPOS DE INTERFAZ/`.
 
@@ -83,6 +85,12 @@ app/                        App PapaScan (capa de explicación + web)
   main.py settings.py database.py models.py schemas.py security.py deps.py
   services/   validation diagnosis severity rules_engine llm_client orchestrator
   routers/    auth diagnose explain chat history
+  multiagente/              Motor multiagente (el "cerebro"; ver §9). CLI: python -m app.multiagente
+    coordinator.py          Supervisor: plan determinístico, 2 fases (diagnóstico / explicación)
+    web.py                  Puente FastAPI↔multiagente (mapea la pizarra al dict legado)
+    core/    agent.py blackboard.py bootstrap.py media.py
+    agents/  perception validator severity_agent agronomist explainer conversational
+    tools/   registry vision severity knowledge explanation  (envuelven app.services.*)
   knowledge_base/fito_kb.json
   templates/index.html  static/css/styles.css  static/js/app.js
 storage/                    uploads/ heatmaps/ (generados en runtime)
@@ -140,3 +148,37 @@ Sesión del 18-jun-2026 (resumen de cambios):
 - Sin tareas a medio hacer ni código roto.
 - Scripts de diagnóstico temporales en `scripts/_*.py` (baseline_roi, roi_preview, ejemplo_recorte, compare_overlays, test_chat) — auditables/borrables.
 - **Pendiente sugerido**: ejecutar el flujo real en el navegador (recargar con caché limpia) para validación visual final.
+
+---
+
+## 9. Motor multiagente (`app/multiagente/`) — detalle y estado real
+
+Reimplementación del "cerebro" de PapaScan con el patrón **supervisor + agentes especialistas sobre una pizarra compartida**. Introducido el 21-jun-2026 (commit `aab5972`, "Unifica el proyecto"). **No** reentrena ni reemplaza el modelo: envuelve `app.services.*` como *herramientas*.
+
+### Piezas
+- **`core/blackboard.py`** — `Blackboard`: memoria compartida de un caso (`data`, `flags`, `messages`). Los agentes NO se llaman entre sí: publican/leen aquí. `transcript()` deja el diálogo para trazabilidad.
+- **`core/agent.py`** + **`tools/registry.py`** — clase base `Agent` y un `ToolRegistry`: las capacidades (CNN, reglas, LLM) se registran como herramientas con nombre y los agentes las invocan por nombre (desacople).
+- **`coordinator.py`** — supervisor con **plan determinístico** (a propósito, robusto con un LLM pequeño). Dos fases, espejo de la API:
+  - **Fase diagnóstico (sin LLM):** Percepción → Validador (pre-control) → Severidad → Agrónomo.
+  - **Fase explicación (LLM opcional):** Explicador → Validador (post-control).
+- **`web.py`** — puente FastAPI↔multiagente. Mapea la pizarra al **dict legado idéntico** que producía `orchestrator.run`. Expone `diagnosticar()`, `explicar()`, `responder()`.
+- **CLI:** `python -m app.multiagente --image hoja.jpg [--no-llm] [--json] [--ask "..."]` — corre el flujo COMPLETO (diagnóstico + explicación) y puede imprimir el diálogo entre agentes.
+
+### Los 6 agentes (`agents/`)
+- **Percepción** — CNN AgriVision + Grad-CAM. Persiste medios (foto, enmascarada, overlay, heatmap) vía un `MediaSink` inyectado (web→carpetas de la app; CLI→`app/multiagente/outputs/`).
+- **Validador** (crítico, idempotente) — *pre-control*: confianza baja o alerta de sesgo de fondo → marca **DERIVAR A TÉCNICO** (human-in-the-loop). *post-control*: verifica el invariante de seguridad (el "qué hacer" debe ser EXACTO del motor de reglas y el campo redactado por el LLM no debe traer dosis, vía regex). Si falla, **fuerza el respaldo determinístico**.
+- **Severidad** — mide área lesionada + IoU activación-lesión. Incluye la **capa anti-falso-negativo** (commit `114e112`, 22-jun): si el veredicto es "sana" pero hay tejido lesionado ≥ umbral, degrada la confianza y marca DERIVAR A TÉCNICO.
+- **Agrónomo** — recomienda SOLO desde la KB curada / motor de reglas; nunca inventa dosis ni productos.
+- **Explicador** — único agente que genera texto libre (LLM multimodal local, solo interpreta el heatmap). Fallback determinístico si Ollama no responde.
+- **Conversacional** — chat de seguimiento por caso o chat libre (pestaña Asistente).
+
+### Estado de conexión con los routers
+Los **tres** routers de la app web pasan por el motor multiagente (verificado en código):
+
+| Router | Cómo llega al multiagente |
+|---|---|
+| `POST /api/diagnose` | ✅ `diagnose.py` → `orchestrator.run()` → `ma_web.diagnosticar()` → Coordinador (fase diagnóstico) |
+| `POST /api/explain` | ✅ `ma_web.explicar` → Explicador + Validador |
+| `POST /api/chat` | ✅ `ma_web` → Conversacional |
+
+`app/services/orchestrator.py` **NO es el pipeline legado**: hoy es un *shim* de 3 líneas que delega en `ma_web.diagnosticar()` conservando la firma y el dict de salida de la versión anterior (por eso `diagnose.py` no tuvo que cambiar). La versión pipeline previa queda solo en el historial de git. La CLI (`python -m app.multiagente`) ejecuta el flujo multiagente completo (diagnóstico + explicación).
