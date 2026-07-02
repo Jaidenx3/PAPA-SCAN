@@ -156,6 +156,22 @@ def _strip_think(text: str) -> str:
     return text.strip()
 
 
+def _como_oracion(txt: str) -> str:
+    """Presenta un texto como oración: mayúscula inicial y punto final.
+
+    `zona_gradcam` ya trae su propia redacción (a veces con sujeto propio, p. ej.
+    'el modelo distribuyó...'), así que se muestra tal cual como oración en vez de
+    prefijarla con 'El modelo se fijó en', lo que duplicaría el sujeto.
+    """
+    t = (txt or "").strip()
+    if not t:
+        return "El modelo no marcó una zona de atención clara."
+    t = t[0].upper() + t[1:]
+    if not t.endswith((".", "!", "?")):
+        t += "."
+    return t
+
+
 def build_explanation(diagnostico_nombre: str, confianza: float, severidad: str,
                       zona_gradcam: str, recomendacion_texto: str,
                       que_observo: str | None = None) -> dict:
@@ -172,7 +188,7 @@ def build_explanation(diagnostico_nombre: str, confianza: float, severidad: str,
     return {
         "resumen": f"El sistema detectó {diagnostico_nombre} con una confianza del "
                    f"{confianza*100:.0f} %.",
-        "que_observo_el_modelo": que_observo or f"El modelo se fijó en {zona_gradcam}.",
+        "que_observo_el_modelo": que_observo or _como_oracion(zona_gradcam),
         "nivel_confianza": nivel,
         "que_hacer": recomendacion_texto,
         "alerta": alerta,
